@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MFバナー 40案比較ボード</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f8;
+      --paper: #ffffff;
+      --ink: #151719;
+      --muted: #697077;
+      --line: #d9dee3;
+      --strong: #0f1113;
+      --accent: #dc3f31;
+      --accent-2: #0a7c66;
+      --accent-3: #b7791f;
+      --shadow: 0 14px 34px rgba(20, 24, 28, 0.12);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Yu Gothic UI", Meiryo, sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(246, 247, 248, 0.92);
+      backdrop-filter: blur(14px);
+    }
+
+    .header-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: center;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    .status {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .metric {
+      min-width: 92px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      text-align: center;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1.1;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    main {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 18px 20px 88px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto;
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .search {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 12px;
+      outline: none;
+    }
+
+    .search:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(10, 124, 102, 0.14);
+    }
+
+    .filters {
+      display: grid;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .filter-button,
+    .utility-button {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      padding: 7px 10px;
+    }
+
+    .filter-button:hover,
+    .utility-button:hover {
+      border-color: #9aa4ad;
+    }
+
+    .filter-button.active {
+      border-color: var(--strong);
+      background: var(--strong);
+      color: #fff;
+    }
+
+    .utilities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+
+    .card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 1px 0 rgba(20, 24, 28, 0.04);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(220, 63, 49, 0.16), var(--shadow);
+    }
+
+    .thumb-button {
+      display: block;
+      width: 100%;
+      border: 0;
+      padding: 0;
+      background: #eef1f3;
+      aspect-ratio: 1 / 1;
+    }
+
+    .thumb-button img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .number-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      min-height: 32px;
+      padding: 5px 10px;
+      border-radius: 0 0 6px 0;
+      background: var(--strong);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .card-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      min-height: 36px;
+      background: #f0f2f4;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-head-label {
+      overflow: hidden;
+      padding: 0 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-body {
+      display: grid;
+      gap: 9px;
+      padding: 10px;
+    }
+
+    .card-title {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .id {
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .caption {
+      overflow-wrap: anywhere;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .select-button {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f9fafb;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .card.selected .select-button {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .open-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .tray {
+      position: fixed;
+      right: 20px;
+      bottom: 18px;
+      left: 20px;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 12px;
+      border: 1px solid #c8ced4;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 18px 42px rgba(20, 24, 28, 0.2);
+      backdrop-filter: blur(14px);
+    }
+
+    .selected-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 34px;
+      align-items: center;
+    }
+
+    .selected-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 5px 8px;
+      border: 1px solid #f0b6af;
+      border-radius: var(--radius);
+      background: #fff3f1;
+      color: #8a241a;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .selected-chip button {
+      display: inline-grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border: 0;
+      border-radius: 50%;
+      background: #8a241a;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .tray-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .primary {
+      border-color: var(--accent-2);
+      background: var(--accent-2);
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .warning {
+      border-color: #d8a43f;
+      background: #fff8e8;
+      color: #76500a;
+      font-weight: 700;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      padding: 32px;
+      border: 1px dashed #b7c0c8;
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      place-items: center;
+      padding: 22px;
+      background: rgba(10, 12, 14, 0.82);
+    }
+
+    .lightbox.open {
+      display: grid;
+    }
+
+    .lightbox-panel {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      width: min(94vw, 980px);
+      max-height: 94vh;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.38);
+    }
+
+    .lightbox-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .lightbox-title {
+      overflow-wrap: anywhere;
+      font-weight: 800;
+    }
+
+    .close-button {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--ink);
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .lightbox-body {
+      display: grid;
+      place-items: center;
+      min-height: 0;
+      padding: 14px;
+      background: #edf0f2;
+    }
+
+    .lightbox-body img {
+      display: block;
+      max-width: 100%;
+      max-height: calc(94vh - 92px);
+      object-fit: contain;
+      border-radius: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 98px;
+      z-index: 60;
+      transform: translateY(14px);
+      opacity: 0;
+      pointer-events: none;
+      max-width: min(420px, calc(100vw - 36px));
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      background: var(--strong);
+      color: #fff;
+      font-weight: 700;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 900px) {
+      .header-inner,
+      .toolbar,
+      .tray {
+        grid-template-columns: 1fr;
+      }
+
+      .status,
+      .segmented,
+      .utilities,
+      .tray-actions {
+        justify-content: start;
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      }
+
+      main {
+        padding-inline: 12px;
+      }
+
+      .header-inner {
+        padding-inline: 12px;
+      }
+
+      .tray {
+        right: 10px;
+        bottom: 10px;
+        left: 10px;
+      }
+    }
+
+    @media print {
+      .app-header,
+      .toolbar,
+      .tray,
+      .lightbox,
+      .toast,
+      .card-actions {
+        display: none !important;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      main {
+        max-width: none;
+        padding: 0;
+      }
+
+      .grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      .card {
+        break-inside: avoid;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <h1>MFバナー 40案比較ボード</h1>
+        <div class="meta">
+          <span class="pill">8デザイン x 5テキスト</span>
+          <span class="pill">1254 x 1254</span>
+          <span class="pill">番号付き選定</span>
+        </div>
+      </div>
+      <div class="status" aria-live="polite">
+        <div class="metric"><strong id="visibleCount">40</strong><span>表示</span></div>
+        <div class="metric"><strong id="selectedCount">0</strong><span>選択</span></div>
+        <div class="metric"><strong>40</strong><span>総数</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="toolbar" aria-label="表示条件">
+      <input class="search" id="search" type="search" placeholder="D01、T03、メタボなど" autocomplete="off">
+      <div class="filters">
+        <div class="segmented" id="designFilters" aria-label="デザイン番号"></div>
+        <div class="segmented" id="textFilters" aria-label="テキスト番号"></div>
+        <div class="utilities">
+          <button class="utility-button" id="sortNumber" type="button">番号順</button>
+          <button class="utility-button" id="sortSelected" type="button">選択を上へ</button>
+          <button class="utility-button" id="printPage" type="button">印刷</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" id="grid" aria-label="バナー一覧"></section>
+  </main>
+
+  <aside class="tray" aria-label="選択中">
+    <div class="selected-list" id="selectedList"></div>
+    <div class="tray-actions">
+      <button class="utility-button primary" id="copySelected" type="button">選択番号コピー</button>
+      <button class="utility-button warning" id="clearSelected" type="button">選択解除</button>
+    </div>
+  </aside>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-panel">
+      <div class="lightbox-header">
+        <div class="lightbox-title" id="lightboxTitle"></div>
+        <button class="close-button" id="closeLightbox" type="button" aria-label="閉じる">x</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImage" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const items = [
+      { no: "01", id: "D01-T01", design: "D01", text: "T01", label: "健診結果が気になる", file: "D01_T01_健診結果が気になる.png" },
+      { no: "02", id: "D01-T02", design: "D01", text: "T02", label: "医療費控除", file: "D01_T02_医療費控除.png" },
+      { no: "03", id: "D01-T03", design: "D01", text: "T03", label: "メタボ", file: "D01_T03_メタボ.png" },
+      { no: "04", id: "D01-T04", design: "D01", text: "T04", label: "健康診断放置", file: "D01_T04_健康診断放置.png" },
+      { no: "05", id: "D01-T05", design: "D01", text: "T05", label: "更年期PMS", file: "D01_T05_更年期PMS.png" },
+      { no: "06", id: "D02-T01", design: "D02", text: "T01", label: "健診結果が気になる", file: "D02_T01_健診結果が気になる.png" },
+      { no: "07", id: "D02-T02", design: "D02", text: "T02", label: "医療費控除", file: "D02_T02_医療費控除.png" },
+      { no: "08", id: "D02-T03", design: "D02", text: "T03", label: "メタボ", file: "D02_T03_メタボ.png" },
+      { no: "09", id: "D02-T04", design: "D02", text: "T04", label: "健康診断放置", file: "D02_T04_健康診断放置.png" },
+      { no: "10", id: "D02-T05", design: "D02", text: "T05", label: "更年期PMS", file: "D02_T05_更年期PMS.png" },
+      { no: "11", id: "D03-T01", design: "D03", text: "T01", label: "健診結果が気になる", file: "D03_T01_健診結果が気になる.png" },
+      { no: "12", id: "D03-T02", design: "D03", text: "T02", label: "医療費控除", file: "D03_T02_医療費控除.png" },
+      { no: "13", id: "D03-T03", design: "D03", text: "T03", label: "メタボ", file: "D03_T03_メタボ.png" },
+      { no: "14", id: "D03-T04", design: "D03", text: "T04", label: "健康診断放置", file: "D03_T04_健康診断放置.png" },
+      { no: "15", id: "D03-T05", design: "D03", text: "T05", label: "更年期PMS", file: "D03_T05_更年期PMS.png" },
+      { no: "16", id: "D04-T01", design: "D04", text: "T01", label: "健診結果が気になる", file: "D04_T01_健診結果が気になる.png" },
+      { no: "17", id: "D04-T02", design: "D04", text: "T02", label: "医療費控除", file: "D04_T02_医療費控除.png" },
+      { no: "18", id: "D04-T03", design: "D04", text: "T03", label: "メタボ", file: "D04_T03_メタボ.png" },
+      { no: "19", id: "D04-T04", design: "D04", text: "T04", label: "健康診断放置", file: "D04_T04_健康診断放置.png" },
+      { no: "20", id: "D04-T05", design: "D04", text: "T05", label: "更年期PMS", file: "D04_T05_更年期PMS.png" },
+      { no: "21", id: "D05-T01", design: "D05", text: "T01", label: "健診結果が気になる", file: "D05_T01_健診結果が気になる.png" },
+      { no: "22", id: "D05-T02", design: "D05", text: "T02", label: "医療費控除", file: "D05_T02_医療費控除.png" },
+      { no: "23", id: "D05-T03", design: "D05", text: "T03", label: "メタボ", file: "D05_T03_メタボ.png" },
+      { no: "24", id: "D05-T04", design: "D05", text: "T04", label: "健康診断放置", file: "D05_T04_健康診断放置.png" },
+      { no: "25", id: "D05-T05", design: "D05", text: "T05", label: "更年期PMS", file: "D05_T05_更年期PMS.png" },
+      { no: "26", id: "D06-T01", design: "D06", text: "T01", label: "健診結果が気になる", file: "D06_T01_健診結果が気になる.png" },
+      { no: "27", id: "D06-T02", design: "D06", text: "T02", label: "医療費控除", file: "D06_T02_医療費控除.png" },
+      { no: "28", id: "D06-T03", design: "D06", text: "T03", label: "メタボ", file: "D06_T03_メタボ.png" },
+      { no: "29", id: "D06-T04", design: "D06", text: "T04", label: "健康診断放置", file: "D06_T04_健康診断放置.png" },
+      { no: "30", id: "D06-T05", design: "D06", text: "T05", label: "更年期PMS", file: "D06_T05_更年期PMS.png" },
+      { no: "31", id: "D07-T01", design: "D07", text: "T01", label: "健診結果が気になる", file: "D07_T01_健診結果が気になる.png" },
+      { no: "32", id: "D07-T02", design: "D07", text: "T02", label: "医療費控除", file: "D07_T02_医療費控除.png" },
+      { no: "33", id: "D07-T03", design: "D07", text: "T03", label: "メタボ", file: "D07_T03_メタボ.png" },
+      { no: "34", id: "D07-T04", design: "D07", text: "T04", label: "健康診断放置", file: "D07_T04_健康診断放置.png" },
+      { no: "35", id: "D07-T05", design: "D07", text: "T05", label: "更年期PMS", file: "D07_T05_更年期PMS.png" },
+      { no: "36", id: "D08-T01", design: "D08", text: "T01", label: "健診結果が気になる", file: "D08_T01_健診結果が気になる.png" },
+      { no: "37", id: "D08-T02", design: "D08", text: "T02", label: "医療費控除", file: "D08_T02_医療費控除.png" },
+      { no: "38", id: "D08-T03", design: "D08", text: "T03", label: "メタボ", file: "D08_T03_メタボ.png" },
+      { no: "39", id: "D08-T04", design: "D08", text: "T04", label: "健康診断放置", file: "D08_T04_健康診断放置.png" },
+      { no: "40", id: "D08-T05", design: "D08", text: "T05", label: "更年期PMS", file: "D08_T05_更年期PMS.png" }
+    ];
+
+    const state = {
+      design: "all",
+      text: "all",
+      query: "",
+      selected: new Set(JSON.parse(localStorage.getItem("mfBannerSelected") || "[]")),
+      sort: "number"
+    };
+
+    const grid = document.getElementById("grid");
+    const visibleCount = document.getElementById("visibleCount");
+    const selectedCount = document.getElementById("selectedCount");
+    const selectedList = document.getElementById("selectedList");
+    const search = document.getElementById("search");
+    const toast = document.getElementById("toast");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImage = document.getElementById("lightboxImage");
+    const lightboxTitle = document.getElementById("lightboxTitle");
+
+    function makeFilterButtons(containerId, values, key, prefix) {
+      const container = document.getElementById(containerId);
+      const buttons = [{ value: "all", label: "全て" }, ...values.map(value => ({ value, label: value.replace(prefix, prefix + " ") }))];
+      container.innerHTML = buttons.map(button => (
+        `<button class="filter-button${state[key] === button.value ? " active" : ""}" type="button" data-key="${key}" data-value="${button.value}">${button.label}</button>`
+      )).join("");
+    }
+
+    function saveSelected() {
+      localStorage.setItem("mfBannerSelected", JSON.stringify([...state.selected]));
+    }
+
+    function normalize(value) {
+      return value.toLowerCase().replace(/[-_]/g, "");
+    }
+
+    function filteredItems() {
+      const query = normalize(state.query.trim());
+      let result = items.filter(item => {
+        const designMatch = state.design === "all" || item.design === state.design;
+        const textMatch = state.text === "all" || item.text === state.text;
+        const haystack = normalize(`${item.no} ${item.id} ${item.design} ${item.text} ${item.label} ${item.file}`);
+        const queryMatch = !query || haystack.includes(query);
+        return designMatch && textMatch && queryMatch;
+      });
+
+      if (state.sort === "selected") {
+        result = result.slice().sort((a, b) => {
+          const aSelected = state.selected.has(a.no) ? 0 : 1;
+          const bSelected = state.selected.has(b.no) ? 0 : 1;
+          return aSelected - bSelected || Number(a.no) - Number(b.no);
+        });
+      }
+
+      return result;
+    }
+
+    function renderFilters() {
+      makeFilterButtons("designFilters", [...new Set(items.map(item => item.design))], "design", "D");
+      makeFilterButtons("textFilters", [...new Set(items.map(item => item.text))], "text", "T");
+    }
+
+    function renderGrid() {
+      const visible = filteredItems();
+      visibleCount.textContent = visible.length;
+      selectedCount.textContent = state.selected.size;
+
+      if (!visible.length) {
+        grid.innerHTML = '<div class="empty">該当なし</div>';
+        return;
+      }
+
+      grid.innerHTML = visible.map(item => {
+        const selected = state.selected.has(item.no);
+        return `
+          <article class="card${selected ? " selected" : ""}" data-no="${item.no}" data-id="${item.id}">
+            <div class="card-head">
+              <span class="number-badge">No.${item.no}</span>
+              <span class="card-head-label">${item.id} / ${item.label}</span>
+            </div>
+            <button class="thumb-button" type="button" data-open="${item.no}" aria-label="${item.no} ${item.id}">
+              <img src="${item.file}" alt="${item.no} ${item.id} ${item.label}" loading="lazy">
+            </button>
+            <div class="card-body">
+              <div class="card-title">
+                <span class="id">${item.id}</span>
+                <span class="caption">${item.label}</span>
+              </div>
+              <div class="card-actions">
+                <button class="select-button" type="button" data-select="${item.no}">${selected ? "選択済み" : "選ぶ"}</button>
+                <a class="open-button" href="${item.file}" target="_blank" rel="noreferrer" title="画像を開く" aria-label="画像を開く">↗</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderTray() {
+      selectedCount.textContent = state.selected.size;
+      const selectedItems = items.filter(item => state.selected.has(item.no));
+
+      if (!selectedItems.length) {
+        selectedList.innerHTML = '<span class="pill">未選択</span>';
+        return;
+      }
+
+      selectedList.innerHTML = selectedItems.map(item => `
+        <span class="selected-chip">
+          No.${item.no} ${item.id}
+          <button type="button" data-remove="${item.no}" aria-label="No.${item.no}を外す">x</button>
+        </span>
+      `).join("");
+    }
+
+    function render() {
+      renderFilters();
+      renderGrid();
+      renderTray();
+    }
+
+    function toggleSelected(no) {
+      if (state.selected.has(no)) {
+        state.selected.delete(no);
+      } else {
+        state.selected.add(no);
+      }
+      saveSelected();
+      renderGrid();
+      renderTray();
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 1700);
+    }
+
+    function openLightbox(no) {
+      const item = items.find(entry => entry.no === no);
+      if (!item) return;
+      lightboxImage.src = item.file;
+      lightboxImage.alt = `${item.no} ${item.id} ${item.label}`;
+      lightboxTitle.textContent = `No.${item.no} ${item.id} / ${item.label}`;
+      lightbox.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      lightboxImage.src = "";
+      document.body.style.overflow = "";
+    }
+
+    document.addEventListener("click", event => {
+      const filterButton = event.target.closest("[data-key][data-value]");
+      if (filterButton) {
+        state[filterButton.dataset.key] = filterButton.dataset.value;
+        render();
+        return;
+      }
+
+      const selectButton = event.target.closest("[data-select]");
+      if (selectButton) {
+        toggleSelected(selectButton.dataset.select);
+        return;
+      }
+
+      const removeButton = event.target.closest("[data-remove]");
+      if (removeButton) {
+        toggleSelected(removeButton.dataset.remove);
+        return;
+      }
+
+      const openButton = event.target.closest("[data-open]");
+      if (openButton) {
+        openLightbox(openButton.dataset.open);
+      }
+    });
+
+    search.addEventListener("input", event => {
+      state.query = event.target.value;
+      renderGrid();
+    });
+
+    document.getElementById("sortNumber").addEventListener("click", () => {
+      state.sort = "number";
+      renderGrid();
+      showToast("番号順にしました");
+    });
+
+    document.getElementById("sortSelected").addEventListener("click", () => {
+      state.sort = "selected";
+      renderGrid();
+      showToast("選択を上にしました");
+    });
+
+    document.getElementById("copySelected").addEventListener("click", async () => {
+      const selectedItems = items.filter(item => state.selected.has(item.no));
+      const text = selectedItems.map(item => `No.${item.no} ${item.id} ${item.label} ${item.file}`).join("\n");
+
+      if (!text) {
+        showToast("未選択です");
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("コピーしました");
+      } catch {
+        window.prompt("選択番号", text);
+      }
+    });
+
+    document.getElementById("clearSelected").addEventListener("click", () => {
+      state.selected.clear();
+      saveSelected();
+      renderGrid();
+      renderTray();
+      showToast("選択を解除しました");
+    });
+
+    document.getElementById("printPage").addEventListener("click", () => window.print());
+    document.getElementById("closeLightbox").addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", event => {
+      if (event.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeLightbox();
+    });
+
+    render();
+  </script>
+</body>
+</html>
